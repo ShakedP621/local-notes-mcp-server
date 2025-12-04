@@ -10,3 +10,16 @@ three read-only tools:
 - `get_note` – read the contents of a single note
 
 The implementation is intentionally minimal and focused on clarity.
+
+## Run locally
+
+### 1. Create a virtual environment
+
+From the project root:
+
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate

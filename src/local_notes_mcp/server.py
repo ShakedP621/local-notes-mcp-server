@@ -7,6 +7,8 @@ from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 
+from local_notes_mcp.config import get_notes_root
+
 from local_notes_mcp.filesystem import (
     ALLOWED_EXTENSIONS,
     NoteSummary,
@@ -64,6 +66,20 @@ def _normalize_extension(extension: str | None) -> str | None:
 
     return ext
 
+def configure_logging() -> None:
+    """Set up a basic logger for local development.
+
+    We keep this tiny and defensive so MCP clients can still override logging if they want.
+    """
+    root_logger = logging.getLogger()
+    if root_logger.handlers:
+        # Someone else (like an MCP client) already configured logging, so we don't fight it.
+        return
+
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    )
 
 # --- Tools -------------------------------------------------------------------
 
@@ -176,10 +192,15 @@ def get_note(path: str) -> NoteContent:
 
 
 def main() -> None:
-    """Entry point for running the MCP server directly."""
-    logging.basicConfig(level=logging.INFO)
-    logger.info("Starting Local Notes MCP Server")
-    mcp.run()
+    """Entry point for running the Local Notes MCP Server over stdio."""
+    configure_logging()
+
+    notes_root = get_notes_root()
+    logger.info("Starting Local Notes MCP Server (notes_root=%s)", notes_root)
+
+    # `mcp` is the FastMCP instance defined above with all tools registered.
+    mcp.run()  # stdio is the default transport for FastMCP
+
 
 
 if __name__ == "__main__":
