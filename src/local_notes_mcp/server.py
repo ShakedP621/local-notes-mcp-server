@@ -192,15 +192,21 @@ def get_note(path: str) -> NoteContent:
 
 
 def main() -> None:
-    """Entry point for running the Local Notes MCP Server over stdio."""
-    configure_logging()
+    """Entry point for running the MCP server over stdio.
 
+    This is what gets called when running `python -m local_notes_mcp`
+    or executing this module directly.
+    """
+    configure_logging()
     notes_root = get_notes_root()
     logger.info("Starting Local Notes MCP Server (notes_root=%s)", notes_root)
 
-    # `mcp` is the FastMCP instance defined above with all tools registered.
-    mcp.run()  # stdio is the default transport for FastMCP
-
+    try:
+        # FastMCP will run until the MCP client disconnects or we get Ctrl+C.
+        mcp.run()  # stdio is the default transport for FastMCP
+    except KeyboardInterrupt:
+        # This just keeps shutdown from spamming a big traceback.
+        logger.info("Shutting down Local Notes MCP Server (KeyboardInterrupt)")
 
 
 if __name__ == "__main__":
