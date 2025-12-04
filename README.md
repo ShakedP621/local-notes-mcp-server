@@ -38,7 +38,7 @@ Requirements:
 - Python **3.11+**
 - `git`, `pip`
 
-    git clone <YOUR_REPO_URL> local-notes-mcp-server
+    git clone https://github.com/ShakedP621/local-notes-mcp-server.git
     cd local-notes-mcp-server
 
     python -m venv .venv
