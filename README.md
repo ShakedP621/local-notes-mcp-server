@@ -144,3 +144,17 @@ Or via Docker:
     }
 
 Adjust paths and config shape to match your MCP client and local setup.
+
+## Development – lint, format, type-check
+
+This project uses:
+
+- [Ruff](https://docs.astral.sh/ruff/) for linting and formatting
+- [mypy](https://mypy-lang.org/) for type checking
+
+Typical commands (from the repo root):
+
+```powershell
+ruff check src tests
+ruff format src tests
+mypy src

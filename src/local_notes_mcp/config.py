@@ -27,9 +27,7 @@ def _env_path(var_name: str) -> Path | None:
     try:
         return Path(raw).expanduser().resolve()
     except (OSError, RuntimeError) as exc:
-        logger.warning(
-            "Ignoring invalid %s value %r (%s)", var_name, raw, exc
-        )
+        logger.warning("Ignoring invalid %s value %r (%s)", var_name, raw, exc)
         return None
 
 

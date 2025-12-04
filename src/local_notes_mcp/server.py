@@ -8,13 +8,16 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 
 from local_notes_mcp.config import get_notes_root
-
 from local_notes_mcp.filesystem import (
     ALLOWED_EXTENSIONS,
     NoteSummary,
-    list_notes as fs_list_notes,
-    search_notes as fs_search_notes,
     load_note_content,
+)
+from local_notes_mcp.filesystem import (
+    list_notes as fs_list_notes,
+)
+from local_notes_mcp.filesystem import (
+    search_notes as fs_search_notes,
 )
 
 logger = logging.getLogger(__name__)
@@ -66,20 +69,24 @@ def _normalize_extension(extension: str | None) -> str | None:
 
     return ext
 
+
 def configure_logging() -> None:
     """Set up a basic logger for local development.
 
-    We keep this tiny and defensive so MCP clients can still override logging if they want.
+    We keep this tiny and defensive so MCP clients can still override logging
+    if they want.
     """
     root_logger = logging.getLogger()
     if root_logger.handlers:
-        # Someone else (like an MCP client) already configured logging, so we don't fight it.
+        # Someone else (like an MCP client) already configured logging,
+        # so we don't fight it.
         return
 
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     )
+
 
 # --- Tools -------------------------------------------------------------------
 
@@ -142,7 +149,10 @@ def search_notes(
         # case-insensitive substring search.
         results = fs_search_notes(query=cleaned_query, extension=normalized_extension)
     except Exception as exc:
-        logger.exception("Unexpected error while searching notes (query=%r)", cleaned_query)
+        logger.exception(
+            "Unexpected error while searching notes (query=%r)",
+            cleaned_query,
+        )
         raise ToolError("Unexpected error while searching notes") from exc
 
     # Enforce max_results at the MCP layer
@@ -169,11 +179,17 @@ def get_note(path: str) -> NoteContent:
     try:
         content = load_note_content(normalized_path)
     except FileNotFoundError as exc:
-        logger.warning("Note not found in get_note: %s", normalized_path, exc_info=exc)
+        logger.warning(
+            "Invalid note path in get_note: %s",
+            normalized_path,
+            exc_info=exc,
+        )
         raise ToolError(f"Note not found: {normalized_path}") from exc
     except ValueError as exc:
         # Assuming filesystem.load_note_content uses ValueError for invalid paths, etc.
-        logger.warning("Invalid note path in get_note: %s", normalized_path, exc_info=exc)
+        logger.warning(
+            "Invalid note path in get_note: %s", normalized_path, exc_info=exc
+        )
         raise ToolError(str(exc)) from exc
     except Exception as exc:
         logger.exception("Unexpected error while loading note: %s", normalized_path)

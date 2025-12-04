@@ -1,14 +1,12 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
-import os
-
 from .config import NOTES_ROOT
-
 
 # Central list of allowed note file extensions
 # we keep them lowercased and with the leading dot.
@@ -26,6 +24,7 @@ class NoteSummary:
     - size_bytes: file size in bytes
     - modified_iso: last modification time in ISO 8601 (UTC)
     """
+
     path: str
     name: str
     extension: str
@@ -73,7 +72,8 @@ def _resolve_subdir(subdir: Optional[str]) -> Path:
     if not base.exists():
         raise FileNotFoundError(f"Subdir {subdir!r} does not exist under NOTES_ROOT")
     if not base.is_dir():
-        raise NotADirectoryError(f"Subdir {subdir!r} is not a directory under NOTES_ROOT")
+        message = f"Subdir {subdir!r} is not a directory under NOTES_ROOT"
+        raise NotADirectoryError(message)
 
     return base
 
@@ -130,10 +130,7 @@ def list_notes(
 
     for dirpath, dirnames, filenames in os.walk(base):
         # Don't descend into symlinked directories; keeps things simple and safe.
-        dirnames[:] = [
-            d for d in dirnames
-            if not (Path(dirpath) / d).is_symlink()
-        ]
+        dirnames[:] = [d for d in dirnames if not (Path(dirpath) / d).is_symlink()]
 
         for filename in filenames:
             full_path = Path(dirpath) / filename
@@ -193,7 +190,6 @@ def search_notes(
 def load_note_content(rel_path: str) -> str:
     """
     Load a single note's content by relative path (e.g. 'python/asyncio.md').
-
     - `rel_path` must be relative to NOTES_ROOT.
     - Attempts to escape NOTES_ROOT (e.g. '../..') are rejected.
     - Only ALLOWED_EXTENSIONS are accepted.
