@@ -1,50 +1,39 @@
-"""
-Tiny configuration helpers for the Local Notes MCP server.
-
-Right now we only care about where the notes live on disk.
-Later, if the project grows, this is a nice place to add more settings.
-"""
-
 from __future__ import annotations
 
-import os
 from pathlib import Path
+import os
+import logging
 
-# Name of the environment variable we look at.
-NOTES_ROOT_ENV_VAR = "NOTES_ROOT"
+logger = logging.getLogger(__name__)
 
-# Default path used when NOTES_ROOT is not set.
-# /notes is container-friendly and matches what we'll use in Docker later.
-DEFAULT_NOTES_ROOT = Path("/notes")
+# This file lives at: <project_root>/src/local_notes_mcp/config.py
+# So:
+# - PACKAGE_ROOT = <project_root>/src/local_notes_mcp
+# - PROJECT_ROOT = <project_root>/src
+PACKAGE_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = PACKAGE_ROOT.parent
 
-
-def _normalize_path(raw: str) -> Path:
-    """
-    Take a raw path string from the user and turn it into a nice absolute Path.
-
-    We support:
-    - ~ (home directories)
-    - relative paths (we resolve them against the current working directory)
-    """
-    expanded = os.path.expanduser(raw)
-    return Path(expanded).resolve()
+# Our default notes folder inside the repo
+DEFAULT_NOTES_ROOT = PROJECT_ROOT.parent / "demo-notes"
 
 
 def get_notes_root() -> Path:
+    """Return the root directory for notes.
+
+    Precedence:
+      1) LOCAL_NOTES_MCP_NOTES_ROOT environment variable, if set
+      2) The repo's demo-notes directory.
     """
-    Return the directory where notes live.
+    env_value = os.getenv("LOCAL_NOTES_MCP_NOTES_ROOT")
+    if env_value:
+        root = Path(env_value).expanduser()
+        logger.info("Using NOTES_ROOT from env: %s", root)
+    else:
+        root = DEFAULT_NOTES_ROOT
+        logger.info("Using default NOTES_ROOT: %s", root)
 
-    Priority:
-    1. NOTES_ROOT env var, if set
-    2. The DEFAULT_NOTES_ROOT (/notes)
-    """
-    raw = os.getenv(NOTES_ROOT_ENV_VAR)
-    if not raw:
-        return DEFAULT_NOTES_ROOT
-
-    return _normalize_path(raw)
+    return root
 
 
-# Convenience: most of the code can just import this constant.
-# If you ever need to re-read the environment at runtime, call get_notes_root().
+# Public, importable notes root used by the rest of the project
 NOTES_ROOT: Path = get_notes_root()
